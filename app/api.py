@@ -1,0 +1,148 @@
+
+import json
+
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+from main import classify_input
+from review_engine import build_review_prompt, build_full_resume_prompt
+from llm_client import generate_ai_review
+
+from io import BytesIO
+from pathlib import Path
+from resume_parser import extract_resume_text
+
+
+# Create our FastAPI application.
+app = FastAPI(title="IsmailReview API")
+
+
+# Allow our React frontend to communicate with FastAPI.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+# Verify that the backend is running.
+@app.get("/health")
+def health_check():
+    return {"status": "ok", "app": "IsmailReview"}
+
+
+# Define the expected writing-review request.
+class WritingReviewRequest(BaseModel):
+    draft: str
+
+
+# Review a writing submission using our existing LLM.
+@app.post("/review/writing")
+def review_writing(request: WritingReviewRequest):
+
+    # Reject empty writing submissions.
+    if not request.draft.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a draft."
+        )
+
+    # Identify the writing type.
+    input_type = classify_input(request.draft)
+
+    # Generate the appropriate review prompt.
+    review_prompt = build_review_prompt(
+        request.draft,
+        input_type
+    )
+
+    # Send the prompt to our LLM.
+    ai_review = generate_ai_review(review_prompt)
+
+    try:
+        # Convert the LLM response into JSON.
+        review = json.loads(ai_review)
+
+    except (json.JSONDecodeError, TypeError) as error:
+        raise HTTPException(
+            status_code=502,
+            detail="AI review failed. Please check the API configuration."
+        ) from error
+
+    return {
+        "input_type": input_type,
+        "review": review
+    }
+
+# Review an uploaded PDF or DOCX resume.
+@app.post("/review/resume")
+async def review_resume(
+    file: UploadFile = File(...),
+    consent: bool = Form(False)
+):
+
+    # Require acknowledgment before sending resume data to AI.
+    if not consent:
+        raise HTTPException(
+            status_code=403,
+            detail="You must acknowledge the privacy notice before analysis."
+        )
+
+    # Accept only supported file extensions.
+    extension = Path(file.filename or "").suffix.lower()
+
+    if extension not in [".pdf", ".docx"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Please upload a PDF or DOCX resume."
+        )
+
+    try:
+        # Limit uploads to 5 MB.
+        contents = await file.read(5 * 1024 * 1024 + 1)
+
+        if len(contents) > 5 * 1024 * 1024:
+            raise HTTPException(
+                status_code=413,
+                detail="Resume must be 5 MB or smaller."
+            )
+
+        # Convert the upload to a file our existing parser understands.
+        uploaded_resume = BytesIO(contents)
+        uploaded_resume.name = file.filename
+
+        try:
+            resume_text = extract_resume_text(uploaded_resume)
+
+        except ValueError as error:
+            raise HTTPException(
+                status_code=400,
+                detail=str(error)
+            ) from error
+
+        # Build the full-resume prompt and generate feedback.
+        review_prompt = build_full_resume_prompt(resume_text)
+        ai_review = generate_ai_review(review_prompt)
+
+        try:
+            review = json.loads(ai_review)
+
+        except (json.JSONDecodeError, TypeError) as error:
+            raise HTTPException(
+                status_code=502,
+                detail="AI resume analysis failed. Please check the API configuration."
+            ) from error
+
+        return {
+            "filename": file.filename,
+            "review": review
+        }
+
+    finally:
+        await file.close()
