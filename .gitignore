@@ -1,0 +1,16 @@
+# Python virtual environment
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment variables and API keys
+.env
+
+# Node dependencies
+node_modules/
+
+# Frontend build output
+frontend/dist/

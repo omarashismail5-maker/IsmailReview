@@ -13,6 +13,9 @@ from io import BytesIO
 from pathlib import Path
 from resume_parser import extract_resume_text
 
+from fastapi.responses import Response
+from pdf_exporter import generate_review_pdf
+
 
 # Create our FastAPI application.
 app = FastAPI(title="IsmailReview API")
@@ -41,6 +44,9 @@ def health_check():
 class WritingReviewRequest(BaseModel):
     draft: str
 
+# Define the expected PDF export request.
+class PDFExportRequest(BaseModel):
+    review: dict
 
 # Review a writing submission using our existing LLM.
 @app.post("/review/writing")
@@ -146,3 +152,26 @@ async def review_resume(
 
     finally:
         await file.close()
+
+# Export existing AI feedback as a downloadable PDF.
+@app.post("/export/pdf")
+def export_pdf(request: PDFExportRequest):
+
+    # Reject empty feedback.
+    if not request.review:
+        raise HTTPException(
+            status_code=400,
+            detail="No feedback available to export."
+        )
+
+    # Generate the PDF in memory.
+    pdf_data = generate_review_pdf(request.review)
+
+    # Return the PDF as a downloadable file.
+    return Response(
+        content=pdf_data,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'attachment; filename="IsmailReview_Feedback.pdf"'
+        }
+    )

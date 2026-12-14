@@ -16,6 +16,8 @@ function App() {
   const [copyMessage, setCopyMessage] = useState('')
   const [reviewError, setReviewError] = useState('')
   const [isReviewing, setIsReviewing] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
 
   async function handleWritingReview() {
     if (!draft.trim()) return
@@ -47,7 +49,11 @@ function App() {
       setCopyMessage('')
 
     } catch (error) {
-      setReviewError(error.message)
+      setExportError(
+        error instanceof TypeError
+          ? 'Unable to connect to the server. Please try again later.'
+          : error.message
+      )
     } finally {
       setIsReviewing(false)
     }
@@ -90,6 +96,54 @@ function App() {
     }
   }
 
+  async function handlePDFExport(review) {
+    if (!review || isExporting) return
+
+    setIsExporting(true)
+    setExportError('')
+
+    try {
+      // Request a PDF from our backend.
+      const response = await fetch(
+        'http://127.0.0.1:8000/export/pdf',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ review })
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error('Unable to generate PDF.')
+      }
+
+      // Convert the response into a downloadable file.
+      const pdfBlob = await response.blob()
+
+      // Create a temporary URL for the PDF.
+      const url = URL.createObjectURL(pdfBlob)
+
+      // Trigger the browser download.
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'IsmailReview_Feedback.pdf'
+
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+
+      // Release the temporary URL after download initiation.
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+
+    } catch (error) {
+      setExportError(error.message)
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
   return (
     <div className="min-h-screen bg-[#14171B] text-[#F0F1F3]">
 
@@ -122,7 +176,10 @@ function App() {
         {/* Review Mode Selection */}
         <div className="mb-6 flex gap-2 rounded-xl bg-[#22262C] p-1">
           <button
-            onClick={() => setMode('writing')}
+            onClick={() => {
+              setMode('writing')
+              setExportError('')
+            }}
             className={`flex-1 rounded-lg px-4 py-3 text-sm font-medium transition ${
               mode === 'writing'
                 ? 'bg-[#3B424C] text-white'
@@ -133,7 +190,10 @@ function App() {
           </button>
 
           <button
-            onClick={() => setMode('resume')}
+            onClick={() => {
+              setMode('resume')
+              setExportError('')
+            }}
             className={`flex-1 rounded-lg px-4 py-3 text-sm font-medium transition ${
               mode === 'resume'
                 ? 'bg-[#3B424C] text-white'
@@ -209,7 +269,7 @@ function App() {
 
           <div className="mt-6 flex items-center justify-between gap-4">
             <span className="text-xs text-gray-500">
-              AI integration coming next
+              AI-generated feedback may contain inaccuracies.
             </span>
             <button
               onClick={
@@ -238,9 +298,25 @@ function App() {
 
         {mode === 'writing' && reviewResult && (
           <section className="mt-6 rounded-2xl border border-[#343941] bg-[#22262C] p-6">
-            <h3 className="mb-4 text-xl font-semibold">
-              Your AI Review
-            </h3>
+            <div className="mb-4 flex items-center justify-between gap-3">
+
+              <h3 className="text-xl font-semibold">
+                Your AI Review
+              </h3>
+
+              <button
+                type="button"
+                onClick={() => handlePDFExport({
+                  ...reviewResult.review,
+                  improved_version: improvedText
+                })}
+                disabled={isExporting}
+                className="rounded-lg bg-[#AAB4BF] px-5 py-2 text-sm font-semibold text-[#14171B] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isExporting ? 'Exporting...' : 'Download PDF'}
+              </button>
+
+            </div>
             <div className="space-y-6">
 
               {/* Writing Type and Score */}
@@ -373,11 +449,25 @@ function App() {
         {/* Display the complete resume analysis */}
         {mode === 'resume' && resumeResult && (
           <section className="mt-6 rounded-2xl border border-[#343941] bg-[#22262C] p-6">
+            <div className="flex items-center justify-between gap-3">
 
-            <h3 className="text-xl font-semibold">
-              Your Resume Review
-            </h3>
+              <h3 className="text-xl font-semibold">
+                Your Resume Review
+              </h3>
 
+              <button
+                type="button"
+                onClick={() => handlePDFExport({
+                  ...resumeResult.review,
+                  improved_version: resumeImprovedText
+                })}
+                disabled={isExporting}
+                className="rounded-lg bg-[#AAB4BF] px-5 py-2 text-sm font-semibold text-[#14171B] transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isExporting ? 'Exporting...' : 'Download PDF'}
+              </button>
+
+            </div>
             <p className="mt-2 text-sm text-gray-400">
               Analyzed: {resumeResult.filename}
             </p>
@@ -512,25 +602,11 @@ function App() {
           </div>
         )}
 
-        {mode === 'resume' && resumeResult && (
-          <section className="mt-6 rounded-2xl border border-[#343941] bg-[#22262C] p-6">
-
-            <h3 className="text-xl font-semibold">
-              Resume Analysis Complete
-            </h3>
-
-            <p className="mt-3 text-sm text-gray-400">
-              Analyzed: {resumeResult.filename}
-            </p>
-
-            <div className="mt-5 rounded-xl bg-[#191C21] p-4">
-              <p className="text-sm text-gray-400">Overall Resume Score</p>
-              <p className="mt-2 text-3xl font-semibold">
-                {resumeResult.review.score}/10
-              </p>
-            </div>
-
-          </section>
+        {/* Display PDF export errors */}
+        {exportError && (
+          <p role="alert" className="mt-6 text-red-400">
+            {exportError}
+          </p>
         )}
       </main>
     </div>
