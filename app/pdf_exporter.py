@@ -26,6 +26,7 @@ def generate_review_pdf(review: dict) -> bytes:
     )
 
     styles = getSampleStyleSheet()
+    styles["Heading2"].keepWithNext = True
     elements = []
 
     elements.append(
