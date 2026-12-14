@@ -6,12 +6,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from main import classify_input
-from review_engine import build_review_prompt, build_full_resume_prompt
+from review_engine import (
+    build_review_prompt,
+    build_full_resume_prompt,
+    build_job_matching_prompt
+)
 from llm_client import generate_ai_review
 
 from io import BytesIO
 from pathlib import Path
 from resume_parser import extract_resume_text
+
+from fastapi.responses import Response
+from pdf_exporter import generate_review_pdf
 
 
 # Create our FastAPI application.
@@ -41,6 +48,9 @@ def health_check():
 class WritingReviewRequest(BaseModel):
     draft: str
 
+# Define the expected PDF export request.
+class PDFExportRequest(BaseModel):
+    review: dict
 
 # Review a writing submission using our existing LLM.
 @app.post("/review/writing")
@@ -80,6 +90,45 @@ def review_writing(request: WritingReviewRequest):
         "review": review
     }
 
+async def process_resume_upload(file: UploadFile) -> str:
+    """Validate an uploaded resume and extract its text."""
+
+    try:
+        # Validate the file extension.
+        extension = Path(file.filename or "").suffix.lower()
+
+        if extension not in [".pdf", ".docx"]:
+            raise HTTPException(
+                status_code=400,
+                detail="Please upload a PDF or DOCX resume."
+            )
+
+        # Limit uploads to 5 MB.
+        contents = await file.read(5 * 1024 * 1024 + 1)
+
+        if len(contents) > 5 * 1024 * 1024:
+            raise HTTPException(
+                status_code=413,
+                detail="Resume must be 5 MB or smaller."
+            )
+
+        # Convert the uploaded file into an in-memory buffer.
+        uploaded_resume = BytesIO(contents)
+        uploaded_resume.name = file.filename
+
+        # Extract resume text, including OCR when necessary.
+        try:
+            return extract_resume_text(uploaded_resume)
+
+        except ValueError as error:
+            raise HTTPException(
+                status_code=400,
+                detail=str(error)
+            ) from error
+
+    finally:
+        await file.close()
+
 # Review an uploaded PDF or DOCX resume.
 @app.post("/review/resume")
 async def review_resume(
@@ -94,55 +143,99 @@ async def review_resume(
             detail="You must acknowledge the privacy notice before analysis."
         )
 
-    # Accept only supported file extensions.
-    extension = Path(file.filename or "").suffix.lower()
+    # Validate the resume and extract its text.
+    resume_text = await process_resume_upload(file)
 
-    if extension not in [".pdf", ".docx"]:
-        raise HTTPException(
-            status_code=400,
-            detail="Please upload a PDF or DOCX resume."
-        )
+    # Generate the resume review.
+    review_prompt = build_full_resume_prompt(resume_text)
+    ai_review = generate_ai_review(review_prompt)
 
     try:
-        # Limit uploads to 5 MB.
-        contents = await file.read(5 * 1024 * 1024 + 1)
+        review = json.loads(ai_review)
 
-        if len(contents) > 5 * 1024 * 1024:
-            raise HTTPException(
-                status_code=413,
-                detail="Resume must be 5 MB or smaller."
-            )
+    except (json.JSONDecodeError, TypeError) as error:
+        raise HTTPException(
+            status_code=502,
+            detail="AI resume analysis failed. Please check the API configuration."
+        ) from error
 
-        # Convert the upload to a file our existing parser understands.
-        uploaded_resume = BytesIO(contents)
-        uploaded_resume.name = file.filename
+    return {
+        "filename": file.filename,
+        "review": review
+    }
 
-        try:
-            resume_text = extract_resume_text(uploaded_resume)
+# Compare an uploaded resume against a job description.
+@app.post("/review/job-match")
+async def review_job_match(
+    file: UploadFile = File(...),
+    job_description: str = Form(...),
+    consent: bool = Form(False)
+):
 
-        except ValueError as error:
-            raise HTTPException(
-                status_code=400,
-                detail=str(error)
-            ) from error
+    # Require acknowledgment before sending data to AI.
+    if not consent:
+        raise HTTPException(
+            status_code=403,
+            detail="You must acknowledge the privacy notice before analysis."
+        )
 
-        # Build the full-resume prompt and generate feedback.
-        review_prompt = build_full_resume_prompt(resume_text)
-        ai_review = generate_ai_review(review_prompt)
+    # Reject empty job descriptions.
+    job_description = job_description.strip()
 
-        try:
-            review = json.loads(ai_review)
+    if not job_description:
+        raise HTTPException(
+            status_code=400,
+            detail="Please provide a job description."
+        )
 
-        except (json.JSONDecodeError, TypeError) as error:
-            raise HTTPException(
-                status_code=502,
-                detail="AI resume analysis failed. Please check the API configuration."
-            ) from error
+    # Validate the resume and extract its text.
+    resume_text = await process_resume_upload(file)
 
-        return {
-            "filename": file.filename,
-            "review": review
+    # Construct the job matching prompt.
+    review_prompt = build_job_matching_prompt(
+        resume_text,
+        job_description
+    )
+
+    # Generate feedback using the job matching schema.
+    ai_review = generate_ai_review(
+        review_prompt,
+        review_type="job_match"
+    )
+
+    try:
+        review = json.loads(ai_review)
+
+    except (json.JSONDecodeError, TypeError) as error:
+        raise HTTPException(
+            status_code=502,
+            detail="AI job matching analysis failed. Please try again."
+        ) from error
+
+    return {
+        "filename": file.filename,
+        "review": review
+    }
+
+# Export existing AI feedback as a downloadable PDF.
+@app.post("/export/pdf")
+def export_pdf(request: PDFExportRequest):
+
+    # Reject empty feedback.
+    if not request.review:
+        raise HTTPException(
+            status_code=400,
+            detail="No feedback available to export."
+        )
+
+    # Generate the PDF in memory.
+    pdf_data = generate_review_pdf(request.review)
+
+    # Return the PDF as a downloadable file.
+    return Response(
+        content=pdf_data,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": 'attachment; filename="IsmailReview_Feedback.pdf"'
         }
-
-    finally:
-        await file.close()
+    )
