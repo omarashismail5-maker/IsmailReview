@@ -8,8 +8,93 @@ from openai import (
     APIStatusError,
 )
 
+# Define the structured output for standard writing and resume reviews.
+REVIEW_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "overall_impression": {"type": "string"},
+        "strengths": {
+            "type": "array",
+            "items": {"type": "string"}
+        },
+        "weaknesses": {
+            "type": "array",
+            "items": {"type": "string"}
+        },
+        "why_it_matters": {"type": "string"},
+        "suggested_improvements": {
+            "type": "array",
+            "items": {"type": "string"}
+        },
+        "improved_version": {"type": "string"},
+        "score": {"type": "integer"}
+    },
+    "required": [
+        "overall_impression",
+        "strengths",
+        "weaknesses",
+        "why_it_matters",
+        "suggested_improvements",
+        "improved_version",
+        "score"
+    ],
+    "additionalProperties": False
+}
 
-def generate_ai_review(prompt):
+# Define the structured output for resume-to-job matching.
+JOB_MATCH_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "overall_alignment": {"type": "string"},
+        "matching_skills": {
+            "type": "array",
+            "items": {"type": "string"}
+        },
+        "relevant_experience": {
+            "type": "array",
+            "items": {"type": "string"}
+        },
+        "missing_qualifications": {
+            "type": "array",
+            "items": {"type": "string"}
+        },
+        "suggested_improvements": {
+            "type": "array",
+            "items": {"type": "string"}
+        },
+        "tailored_bullet": {"type": "string"},
+        "match_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+        }
+    },
+    "required": [
+        "overall_alignment",
+        "matching_skills",
+        "relevant_experience",
+        "missing_qualifications",
+        "suggested_improvements",
+        "tailored_bullet",
+        "match_score"
+    ],
+    "additionalProperties": False
+}
+
+def generate_ai_review(prompt, review_type="standard"):
+    """Generate structured AI feedback based on the review type."""
+
+    # Select the appropriate response schema.
+    if review_type == "job_match":
+        schema = JOB_MATCH_SCHEMA
+        schema_name = "ismail_job_match"
+
+    elif review_type == "standard":
+        schema = REVIEW_SCHEMA
+        schema_name = "ismail_review"
+
+    else:
+        raise ValueError("Unsupported review type.")
 
     if not os.getenv("OPENAI_API_KEY"):
         return (
@@ -26,39 +111,9 @@ def generate_ai_review(prompt):
             text={
                 "format": {
                     "type": "json_schema",
-                    "name": "ismail_review",
+                    "name": schema_name,
                     "strict": True,
-                    "schema": {
-                        "type": "object",
-                        "properties": {
-                            "overall_impression": {"type": "string"},
-                            "strengths": {
-                                "type": "array",
-                                "items": {"type": "string"}
-                            },
-                            "weaknesses": {
-                                "type": "array",
-                                "items": {"type": "string"}
-                            },
-                            "why_it_matters": {"type": "string"},
-                            "suggested_improvements": {
-                                "type": "array",
-                                "items": {"type": "string"}
-                            },
-                            "improved_version": {"type": "string"},
-                            "score": {"type": "integer"}
-                        },
-                        "required": [
-                            "overall_impression",
-                            "strengths",
-                            "weaknesses",
-                            "why_it_matters",
-                            "suggested_improvements",
-                            "improved_version",
-                            "score"
-                        ],
-                        "additionalProperties": False
-                    }
+                    "schema": schema
                 }
             }
         )
