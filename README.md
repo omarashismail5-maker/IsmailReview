@@ -17,6 +17,11 @@ Large Language Model (LLM) specialized in writing evaluation.
 - Editable AI-generated suggestions
 - Downloadable PDF feedback reports
 - Resume processing consent and error handling
+- Resume-to-job description matching
+- AI-generated resume alignment scores
+- Matching skills and missing qualification analysis
+- Personalized resume tailoring recommendations
+- Downloadable job matching reports
 
 ## Technology Stack
 
@@ -139,6 +144,7 @@ npm run build
 - Extracted resume text is sent to OpenAI for AI analysis.
 - PDF feedback reports are generated in memory.
 - API keys should never be committed to version control.
+- Job matching requires explicit consent before sending resume text and job descriptions to OpenAI.
 
 ## Development Roadmap
 
@@ -149,7 +155,7 @@ npm run build
 - [x] React frontend and FastAPI backend
 - [x] Downloadable PDF feedback
 - [x] Scanned resume OCR support
-- [ ] Resume-to-job description matching
+- [X] Resume-to-job description matching
 - [ ] AI feedback evaluation and benchmarking
 - [ ] LLM security and prompt injection protection
 - [ ] Custom LLM backend integration

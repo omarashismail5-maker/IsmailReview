@@ -1,4 +1,5 @@
 from review_engine import build_review_prompt, build_full_resume_prompt
+from review_engine import build_job_matching_prompt
 
 # Tests whether build_review_prompt correctly handles a resume bullet.
 def test_resume_bullet():
@@ -113,3 +114,22 @@ def test_full_resume_prompt():
 
     # Verify that the model cannot invent qualifications.
     assert "do not invent" in prompt.lower()
+    
+def test_job_matching_prompt():
+    """Verify that the job matching prompt contains both inputs."""
+
+    resume_text = "Developed Python applications using SQL."
+    job_description = "Seeking a data analyst with Python and SQL."
+
+    prompt = build_job_matching_prompt(
+        resume_text,
+        job_description
+    )
+
+    assert resume_text in prompt
+    assert job_description in prompt
+    assert "matching_skills" in prompt
+    assert "relevant_experience" in prompt
+    assert "missing_qualifications" in prompt
+    assert "match_score" in prompt
+    assert "tailored_bullet" in prompt

@@ -29,28 +29,56 @@ def generate_review_pdf(review: dict) -> bytes:
     styles["Heading2"].keepWithNext = True
     elements = []
 
+    # Determine whether this is a job matching report.
+    is_job_match = "match_score" in review
+
+    # Select the appropriate report title.
+    title = (
+        "IsmailReview - Job Matching Report"
+        if is_job_match
+        else "IsmailReview - AI Feedback Report"
+    )
+
     elements.append(
-        Paragraph("IsmailReview - AI Feedback Report", styles["Title"])
+        Paragraph(title, styles["Title"])
     )
 
     elements.append(Spacer(1, 20))
 
-    score = review.get("score", "N/A")
+    # Display the appropriate score and scale.
+    if is_job_match:
+        score = review.get("match_score", "N/A")
+        score_text = f"Match Score: {escape(str(score))}/100"
+    else:
+        score = review.get("score", "N/A")
+        score_text = f"Overall Score: {escape(str(score))}/10"
 
     elements.append(
-        Paragraph(f"Overall Score: {escape(str(score))}/10", styles["Heading2"])
+        Paragraph(score_text, styles["Heading2"])
     )
 
     elements.append(Spacer(1, 15))
 
-    sections = [
-        ("overall_impression", "Overall Impression"),
-        ("strengths", "Strengths"),
-        ("weaknesses", "Weaknesses"),
-        ("why_it_matters", "Why It Matters"),
-        ("suggested_improvements", "Suggested Improvements"),
-        ("improved_version", "Improved Version")
-    ]
+    # Select the appropriate feedback sections.
+    if is_job_match:
+        sections = [
+            ("overall_alignment", "Overall Alignment"),
+            ("matching_skills", "Matching Skills"),
+            ("relevant_experience", "Relevant Experience"),
+            ("missing_qualifications", "Missing Qualifications"),
+            ("suggested_improvements", "Suggested Improvements"),
+            ("tailored_bullet", "Tailored Resume Bullet")
+          ]
+
+    else:
+        sections = [
+            ("overall_impression", "Overall Impression"),
+            ("strengths", "Strengths"),
+            ("weaknesses", "Weaknesses"),
+            ("why_it_matters", "Why It Matters"),
+            ("suggested_improvements", "Suggested Improvements"),
+            ("improved_version", "Improved Version")
+        ]
 
     for key, heading in sections:
 
