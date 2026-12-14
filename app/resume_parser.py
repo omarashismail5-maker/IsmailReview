@@ -2,6 +2,40 @@ from pathlib import Path
 from pypdf import PdfReader
 from docx import Document
 
+import pypdfium2 as pdfium
+import pytesseract
+
+def extract_page_with_ocr(pdf_document, page_number):
+    """Extract text from a scanned PDF page using OCR."""
+
+    page = pdf_document[page_number]
+
+    try:
+        # Render the PDF page as a high-resolution image.
+        bitmap = page.render(scale=3)
+
+        try:
+            image = bitmap.to_pil()
+
+            try:
+                # Extract text using Tesseract.
+                text = pytesseract.image_to_string(
+                    image,
+                    lang="eng",
+                    timeout=15
+                )
+
+                return text.strip()
+
+            finally:
+                image.close()
+
+        finally:
+            bitmap.close()
+
+    finally:
+        page.close()
+
 def extract_resume_text(uploaded_file):
 
     extension = Path(uploaded_file.name).suffix.lower()
@@ -9,19 +43,56 @@ def extract_resume_text(uploaded_file):
 
     if extension == ".pdf":
 
+        pdf_document = None
+
         try:
             reader = PdfReader(uploaded_file)
+            extracted_pages = []
 
-            text = "\n".join(
-                page.extract_text() or ""
-                for page in reader.pages
-            )
+            for page_number, page in enumerate(reader.pages):
+
+                # Attempt standard PDF text extraction.
+                page_text = page.extract_text() or ""
+
+                # Fall back to OCR if the page has no readable text.
+                if not page_text.strip():
+
+                    if pdf_document is None:
+                        uploaded_file.seek(0)
+                        pdf_document = pdfium.PdfDocument(
+                            uploaded_file.read()
+                        )
+
+                    page_text = extract_page_with_ocr(
+                        pdf_document,
+                        page_number
+                    )
+
+                extracted_pages.append(page_text)
+
+            # Combine all extracted pages in their original order.
+            text = "\n".join(extracted_pages)
+
+        except pytesseract.TesseractNotFoundError as e:
+            raise ValueError(
+                "OCR is unavailable. Please check the "
+                "Tesseract installation."
+            ) from e
+
+        except RuntimeError as e:
+            raise ValueError(
+                "OCR processing failed or timed out."
+            ) from e
 
         except Exception as e:
             raise ValueError(
                 "This PDF could not be opened. "
                 "Please upload a valid PDF file."
             ) from e
+
+        finally:
+            if pdf_document is not None:
+                pdf_document.close()
             
     elif extension == ".docx":
 

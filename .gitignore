@@ -14,3 +14,11 @@ node_modules/
 
 # Frontend build output
 frontend/dist/
+
+# Windows metadata
+desktop.ini
+
+# Local resume testing files
+/resume.pdf
+/scanned_resume.pdf
+/mixed_resume.pdf
