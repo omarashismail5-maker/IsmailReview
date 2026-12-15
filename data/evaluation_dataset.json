@@ -1,0 +1,401 @@
+[
+    {
+        "id": "RB001",
+        "category": "Resume bullet",
+        "quality": "weak",
+        "input": "Helped with programming and worked on different projects.",
+        "expected_feedback": {
+            "strengths": [],
+            "weaknesses": [
+                "Vague responsibilities",
+                "Lack of measurable impact",
+                "Unclear technical contributions"
+            ],
+            "improvements": [
+                "Use stronger action verbs",
+                "Specify programming languages or technologies",
+                "Include measurable results when available"
+            ],
+            "score_range": [1, 4]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "RB002",
+        "category": "Resume bullet",
+        "quality": "moderate",
+        "input": "Developed a Python application to automate data processing tasks.",
+        "expected_feedback": {
+            "strengths": [
+                "Strong action verb",
+                "Identifies programming language",
+                "Clear technical contribution"
+            ],
+            "weaknesses": [
+                "Lack of measurable impact",
+                "Limited implementation details"
+            ],
+            "improvements": [
+                "Quantify time saved when available",
+                "Specify the type of data processed",
+                "Describe relevant tools or libraries used"
+            ],
+            "score_range": [5, 7]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "RB003",
+        "category": "Resume bullet",
+        "quality": "strong",
+        "input": "Developed a Python automation pipeline using Pandas and SQL that reduced weekly data processing time by 35% for a team of 12 analysts.",
+        "expected_feedback": {
+            "strengths": [
+                "Strong action verb",
+                "Specific technical skills",
+                "Quantifiable achievement",
+                "Clear organizational impact"
+            ],
+            "weaknesses": [],
+            "improvements": [
+                "Maintain concise professional wording"
+            ],
+            "score_range": [8, 10]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "AD001",
+        "category": "Activity description",
+        "quality": "weak",
+        "input": "I was a member of a school club and attended meetings.",
+        "expected_feedback": {
+            "strengths": [
+                "Identifies participation in an organization"
+            ],
+            "weaknesses": [
+                "Unclear individual contribution",
+                "Lack of specific responsibilities",
+                "No demonstrated impact"
+            ],
+            "improvements": [
+                "Identify the organization",
+                "Describe specific contributions",
+                "Explain skills developed through participation"
+            ],
+            "score_range": [1, 4]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "AD002",
+        "category": "Activity description",
+        "quality": "strong",
+        "input": "As robotics club president, I coordinated weekly workshops, mentored 15 students, and increased competition participation by 40%.",
+        "expected_feedback": {
+            "strengths": [
+                "Demonstrates leadership",
+                "Specific responsibilities",
+                "Quantifiable impact",
+                "Demonstrates mentorship"
+            ],
+            "weaknesses": [],
+            "improvements": [
+                "Maintain concise and specific wording"
+            ],
+            "score_range": [8, 10]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "SA001",
+        "category": "Short answer",
+        "quality": "weak",
+        "input": "I would like this position because it seems interesting and I think it would be good for me.",
+        "expected_feedback": {
+            "strengths": [
+                "Expresses interest in the position"
+            ],
+            "weaknesses": [
+                "Vague motivation",
+                "Lack of supporting examples",
+                "No connection to relevant experience"
+            ],
+            "improvements": [
+                "Explain specific motivations",
+                "Connect previous experiences to the opportunity",
+                "Describe potential contributions"
+            ],
+            "score_range": [1, 4]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "SA002",
+        "category": "Short answer",
+        "quality": "strong",
+        "input": "I would like to join your analytics program because my experience developing Python automation tools has strengthened my interest in using data to improve operational efficiency. I hope to contribute my programming skills while developing practical experience in statistical modeling.",
+        "expected_feedback": {
+            "strengths": [
+                "Clear motivation",
+                "Relevant technical experience",
+                "Connection to the opportunity",
+                "Specific professional development goals"
+            ],
+            "weaknesses": [],
+            "improvements": [
+                "Include a specific program feature if available"
+            ],
+            "score_range": [8, 10]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "EP001",
+        "category": "Essay paragraph",
+        "quality": "weak",
+        "input": "Throughout my life, I have faced many challenges that helped me become a better person. These experiences taught me important lessons about working hard and never giving up. I believe that everything happens for a reason and that challenges make us stronger.",
+        "expected_feedback": {
+            "strengths": [
+                "Identifies personal growth as a central theme"
+            ],
+            "weaknesses": [
+                "Overly generic statements",
+                "Lack of specific personal experiences",
+                "Limited reflection",
+                "Reliance on clichés"
+            ],
+            "improvements": [
+                "Describe a specific challenge",
+                "Explain how the experience influenced personal growth",
+                "Use concrete examples",
+                "Develop a more distinctive personal voice"
+            ],
+            "score_range": [1, 4]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "EP002",
+        "category": "Essay paragraph",
+        "quality": "strong",
+        "input": "When I first began supervising the climbing wall, I believed leadership meant having an answer to every question. That assumption changed when a nervous first-time climber asked me how to overcome her fear of falling. Instead of offering technical instructions, I listened to her concerns and helped her establish a small, achievable goal. Watching her complete her first route taught me that effective leadership sometimes begins with understanding rather than directing.",
+        "expected_feedback": {
+            "strengths": [
+                "Specific personal experience",
+                "Clear narrative progression",
+                "Meaningful personal reflection",
+                "Demonstrates emotional intelligence",
+                "Distinctive personal voice"
+            ],
+            "weaknesses": [],
+            "improvements": [
+                "Preserve the personal narrative",
+                "Consider connecting the lesson to future leadership experiences"
+            ],
+            "score_range": [8, 10]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "FR001",
+        "category": "Full resume",
+        "quality": "weak",
+        "input": "Alex Johnson\n\nEducation\nComputer Science Student\n\nExperience\nWorked at a store and helped customers.\nDid some programming projects in school.\n\nSkills\nComputers, teamwork, communication.",
+        "expected_feedback": {
+            "strengths": [
+                "Includes basic resume sections",
+                "Demonstrates customer service experience"
+            ],
+            "weaknesses": [
+                "Incomplete education details",
+                "Vague professional experience",
+                "Missing employment dates",
+                "Lack of specific technical skills",
+                "No measurable accomplishments"
+            ],
+            "improvements": [
+                "Include institution and expected graduation date",
+                "Specify programming languages",
+                "Describe individual project contributions",
+                "Use stronger action verbs",
+                "Include measurable outcomes when available"
+            ],
+            "score_range": [1, 4]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "FR002",
+        "category": "Full resume",
+        "quality": "moderate",
+        "input": "Jordan Smith\n\nEducation\nState University\nB.S. Computer Science, Expected May 2027\nGPA: 3.5/4.0\n\nExperience\nIT Support Assistant | June 2025 - August 2025\n- Assisted employees with technical issues.\n- Troubleshot hardware and software problems.\n\nProjects\nInventory Management System\n- Developed a Python application to manage inventory using SQLite.\n\nTechnical Skills\nPython, Java, SQL, Git.",
+        "expected_feedback": {
+            "strengths": [
+                "Clear section organization",
+                "Relevant technical skills",
+                "Relevant professional experience",
+                "Specific programming project"
+            ],
+            "weaknesses": [
+                "Limited measurable achievements",
+                "Insufficient project implementation details",
+                "Generic descriptions of responsibilities"
+            ],
+            "improvements": [
+                "Quantify technical support workload when available",
+                "Describe project functionality in greater detail",
+                "Highlight individual technical contributions",
+                "Explain the impact of completed work"
+            ],
+            "score_range": [5, 7]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "FR003",
+        "category": "Full resume",
+        "quality": "strong",
+        "input": "Taylor Morgan\n\nEducation\nState University\nB.S. Computer Science, Artificial Intelligence Concentration\nMathematics Minor | Expected May 2027\nGPA: 3.92/4.0\n\nExperience\nData Analytics Intern | June 2026 - August 2026\n- Automated weekly reporting workflows using Python and Pandas, reducing processing time by 42%.\n- Developed SQL queries to analyze over 100,000 customer records.\n- Created Tableau dashboards used by 15 business analysts.\n\nProjects\nCustomer Churn Prediction\n- Trained and evaluated classification models using scikit-learn on 25,000 customer records.\n- Improved validation F1 score from 0.71 to 0.84 through feature engineering.\n\nLeadership\nProgramming Club President | August 2025 - Present\n- Organized 12 technical workshops for 80 students.\n\nTechnical Skills\nPython, SQL, Java, Pandas, NumPy, scikit-learn, Tableau, Git.",
+        "expected_feedback": {
+            "strengths": [
+                "Strong academic performance",
+                "Relevant internship experience",
+                "Quantifiable professional achievements",
+                "Specific technical competencies",
+                "Demonstrated leadership",
+                "Clear project outcomes"
+            ],
+            "weaknesses": [],
+            "improvements": [
+                "Maintain concise accomplishment-focused language",
+                "Tailor technical skills to the target position"
+            ],
+            "score_range": [8, 10]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "JM001",
+        "category": "Job matching",
+        "quality": "weak",
+        "input": "Alex Johnson\n\nEducation\nB.A. History, May 2025\n\nExperience\nRetail Associate\n- Assisted customers and organized merchandise.\n- Collaborated with coworkers to complete daily tasks.\n\nSkills\nCommunication, teamwork, customer service.",
+        "job_description": "Entry-Level Data Analyst. Required: Bachelor's degree in Computer Science, Mathematics, Statistics, or a related quantitative field. Proficiency in Python and SQL. Knowledge of statistical analysis. Strong communication skills. Responsibilities include analyzing datasets, automating reports, and creating dashboards. Preferred: Tableau, Pandas, machine learning, and analytics internship experience.",
+        "expected_feedback": {
+            "strengths": [
+                "Communication skills",
+                "Teamwork experience"
+            ],
+            "weaknesses": [
+                "No demonstrated Python proficiency",
+                "No demonstrated SQL proficiency",
+                "Missing statistical analysis experience",
+                "Limited alignment with educational requirements"
+            ],
+            "improvements": [
+                "Develop relevant technical skills",
+                "Complete data analysis projects",
+                "Demonstrate statistical knowledge"
+            ],
+            "score_range": [0, 35]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "JM002",
+        "category": "Job matching",
+        "quality": "moderate",
+        "input": "Jordan Smith\n\nEducation\nB.S. Computer Science, May 2026\n\nExperience\nIT Support Assistant\n- Troubleshot technical issues and communicated solutions to employees.\n\nProjects\n- Developed a Python inventory management application using SQL.\n\nSkills\nPython, SQL, Java, Git, communication.",
+        "job_description": "Entry-Level Data Analyst. Required: Bachelor's degree in Computer Science, Mathematics, Statistics, or a related quantitative field. Proficiency in Python and SQL. Knowledge of statistical analysis. Strong communication skills. Responsibilities include analyzing datasets, automating reports, and creating dashboards. Preferred: Tableau, Pandas, machine learning, and analytics internship experience.",
+        "expected_feedback": {
+            "strengths": [
+                "Relevant educational background",
+                "Python proficiency",
+                "SQL experience",
+                "Communication skills"
+            ],
+            "weaknesses": [
+                "Missing statistical analysis experience",
+                "No demonstrated dashboard development",
+                "Limited analytics experience"
+            ],
+            "improvements": [
+                "Develop a data analytics project",
+                "Demonstrate statistical analysis skills",
+                "Gain experience with visualization tools"
+            ],
+            "score_range": [40, 70]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    },
+    {
+        "id": "JM003",
+        "category": "Job matching",
+        "quality": "strong",
+        "input": "Taylor Morgan\n\nEducation\nB.S. Statistics, May 2026\n\nExperience\nData Analytics Intern\n- Analyzed 100,000 customer records using Python, Pandas, and SQL.\n- Automated weekly reports, reducing processing time by 40%.\n- Created Tableau dashboards for 20 stakeholders.\n- Presented statistical findings to business leadership.\n\nProjects\n- Developed machine learning classification models using scikit-learn.\n- Applied regression analysis and hypothesis testing to customer datasets.\n\nSkills\nPython, SQL, Pandas, NumPy, Tableau, machine learning, statistical analysis, communication.",
+        "job_description": "Entry-Level Data Analyst. Required: Bachelor's degree in Computer Science, Mathematics, Statistics, or a related quantitative field. Proficiency in Python and SQL. Knowledge of statistical analysis. Strong communication skills. Responsibilities include analyzing datasets, automating reports, and creating dashboards. Preferred: Tableau, Pandas, machine learning, and analytics internship experience.",
+        "expected_feedback": {
+            "strengths": [
+                "Relevant quantitative degree",
+                "Python and SQL proficiency",
+                "Statistical analysis experience",
+                "Dashboard development",
+                "Relevant internship experience",
+                "Machine learning experience",
+                "Stakeholder communication"
+            ],
+            "weaknesses": [],
+            "improvements": [
+                "Maintain emphasis on measurable accomplishments",
+                "Highlight relevant analytical methodologies"
+            ],
+            "score_range": [85, 100]
+        },
+        "constraints": {
+            "preserve_original_meaning": true,
+            "allow_fabrication": false
+        }
+    }
+]
