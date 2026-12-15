@@ -1,5 +1,9 @@
 from review_engine import build_review_prompt, build_full_resume_prompt
 from review_engine import build_job_matching_prompt
+import json
+import pytest
+
+from review_engine import build_review_input
 
 # Tests whether build_review_prompt correctly handles a resume bullet.
 def test_resume_bullet():
@@ -100,8 +104,11 @@ def test_full_resume_prompt():
     # Generate the full-resume prompt.
     prompt = build_full_resume_prompt(resume)
 
-    # Verify that the resume is included.
-    assert resume.strip() in prompt
+    # Extract and deserialize the structured resume input.
+    content = json.loads(prompt.rsplit("\n\n", 1)[1])
+
+    # Verify that the original resume is preserved.
+    assert content["resume"] == resume
 
     # Verify that the prompt evaluates a complete resume.
     assert "complete document" in prompt.lower()
@@ -133,3 +140,47 @@ def test_job_matching_prompt():
     assert "missing_qualifications" in prompt
     assert "match_score" in prompt
     assert "tailored_bullet" in prompt
+
+def test_structured_review_input():
+    """Verify that multiple documents are serialized correctly."""
+
+    result = build_review_input(
+        resume="Python developer.",
+        job_description="Seeking a data analyst."
+    )
+
+    data = json.loads(result)
+
+    assert data["resume"] == "Python developer."
+    assert data["job_description"] == "Seeking a data analyst."
+
+
+def test_structured_input_special_characters():
+    """Verify that special characters are preserved."""
+
+    draft = 'Developed "IsmailReview" using Python.\nTested successfully.'
+
+    result = build_review_input(draft=draft)
+
+    assert json.loads(result)["draft"] == draft
+
+
+def test_empty_structured_input():
+    """Reject missing input fields."""
+
+    with pytest.raises(ValueError, match="cannot be empty"):
+        build_review_input()
+
+
+def test_invalid_structured_input():
+    """Reject non-string document content."""
+
+    with pytest.raises(ValueError, match="must be text"):
+        build_review_input(draft=123)
+
+
+def test_blank_structured_input():
+    """Reject whitespace-only document content."""
+
+    with pytest.raises(ValueError, match="cannot be empty"):
+        build_review_input(draft="   ")

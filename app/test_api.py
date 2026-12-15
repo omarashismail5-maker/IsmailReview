@@ -86,7 +86,8 @@ def test_job_match_success(monkeypatch):
     )
 
     # Simulate AI feedback.
-    def fake_ai_review(prompt, review_type):
+    def fake_ai_review(prompt, review_type, *, task):
+        assert task == "job_match"
         assert review_type == "job_match"
         assert "Experienced Python and SQL developer." in prompt
         assert "Seeking a Python developer." in prompt
@@ -121,7 +122,7 @@ def test_job_match_ai_failure(monkeypatch):
     monkeypatch.setattr(
         api,
         "generate_ai_review",
-        lambda prompt, review_type: "Invalid AI response"
+                lambda prompt, review_type, *, task: "Invalid AI response"
     )
 
     response = client.post(

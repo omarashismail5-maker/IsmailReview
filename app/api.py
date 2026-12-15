@@ -6,11 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from main import classify_input
-from review_engine import (
-    build_review_prompt,
-    build_full_resume_prompt,
-    build_job_matching_prompt
-)
+from review_engine import build_review_input
 from llm_client import generate_ai_review
 
 from io import BytesIO
@@ -80,14 +76,15 @@ def review_writing(request: WritingReviewRequest):
     # Identify the writing type.
     input_type = classify_input(draft)
 
-    # Generate the appropriate review prompt.
-    review_prompt = build_review_prompt(
-        draft,
-        input_type
-    )
+    # Serialize the writing submission.
+    review_input = build_review_input(draft=draft)
 
-    # Send the prompt to our LLM.
-    ai_review = generate_ai_review(review_prompt)
+    # Generate feedback using trusted writing instructions.
+    ai_review = generate_ai_review(
+        review_input,
+        task="writing",
+        input_type=input_type
+    )
 
     try:
         # Convert the LLM response into JSON.
@@ -166,9 +163,14 @@ async def review_resume(
     # Validate the resume and extract its text.
     resume_text = await process_resume_upload(file)
 
-    # Generate the resume review.
-    review_prompt = build_full_resume_prompt(resume_text)
-    ai_review = generate_ai_review(review_prompt)
+    # Serialize the extracted resume.
+    review_input = build_review_input(resume=resume_text)
+
+    # Generate feedback using trusted resume instructions.
+    ai_review = generate_ai_review(
+        review_input,
+        task="resume"
+    )
 
     try:
         review = json.loads(ai_review)
@@ -216,16 +218,17 @@ async def review_job_match(
     # Validate the resume and extract its text.
     resume_text = await process_resume_upload(file)
 
-    # Construct the job matching prompt.
-    review_prompt = build_job_matching_prompt(
-        resume_text,
-        job_description
+    # Serialize both submitted documents.
+    review_input = build_review_input(
+        resume=resume_text,
+        job_description=job_description
     )
 
-    # Generate feedback using the job matching schema.
+    # Generate feedback using trusted job matching instructions.
     ai_review = generate_ai_review(
-        review_prompt,
-        review_type="job_match"
+        review_input,
+        review_type="job_match",
+        task="job_match"
     )
 
     try:
