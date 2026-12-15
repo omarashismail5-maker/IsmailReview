@@ -146,6 +146,28 @@ npm run build
 - API keys should never be committed to version control.
 - Job matching requires explicit consent before sending resume text and job descriptions to OpenAI.
 
+## AI Performance Benchmarking
+
+IsmailReview includes an automated AI evaluation framework
+designed to measure feedback quality and establish reproducible
+performance benchmarks for future model development.
+
+The initial benchmark evaluated 15 synthetic submissions across
+six writing categories, with three repetitions per submission.
+
+| Metric | OpenAI Baseline |
+|--------|-----------------|
+| Request Success Rate | 100% |
+| Score-Range Agreement | 91.11% |
+| Lexical Relevance | 22.71% |
+| Numerical Integrity | 100% (12 eligible responses) |
+| Actionability | 68.96% |
+| Normalized Standard Deviation | 1.63% |
+
+The evaluation framework includes 92 automated tests.
+
+[View the complete benchmark report](docs/benchmark_results.md)
+
 ## Development Roadmap
 
 - [x] Core writing review engine
@@ -156,7 +178,7 @@ npm run build
 - [x] Downloadable PDF feedback
 - [x] Scanned resume OCR support
 - [X] Resume-to-job description matching
-- [ ] AI feedback evaluation and benchmarking
+- [X] AI feedback evaluation and benchmarking
 - [ ] LLM security and prompt injection protection
 - [ ] Custom LLM backend integration
 - [ ] Custom writing review LLM development and evaluation
@@ -168,3 +190,4 @@ npm run build
 B.S. Computer Science - Artificial Intelligence Concentration  
 Mathematics Minor  
 North Carolina State University
+
