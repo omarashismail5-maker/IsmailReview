@@ -4,6 +4,13 @@ from fastapi.testclient import TestClient
 
 import api
 import json
+import pytest
+
+from security import (
+    MAX_DRAFT_LENGTH,
+    MAX_JOB_DESCRIPTION_LENGTH,
+    MAX_RESUME_TEXT_LENGTH
+)
 
 client = TestClient(api.app)
 
@@ -130,3 +137,73 @@ def test_job_match_ai_failure(monkeypatch):
 
     assert response.status_code == 502
     assert "AI job matching analysis failed" in response.json()["detail"]
+
+def test_excessive_draft_length(monkeypatch):
+    """Reject oversized writing submissions before AI processing."""
+
+    def unexpected_ai_call(*args, **kwargs):
+        raise AssertionError("AI should not be called.")
+
+    monkeypatch.setattr(api, "generate_ai_review", unexpected_ai_call)
+
+    response = client.post(
+        "/review/writing",
+        json={"draft": "A" * (MAX_DRAFT_LENGTH + 1)}
+    )
+
+    assert response.status_code == 400
+    assert "must not exceed" in response.json()["detail"]
+
+def test_excessive_job_description(monkeypatch):
+    """Reject oversized job descriptions before AI processing."""
+
+    def unexpected_ai_call(*args, **kwargs):
+        raise AssertionError("AI should not be called.")
+
+    monkeypatch.setattr(api, "generate_ai_review", unexpected_ai_call)
+
+    response = client.post(
+        "/review/job-match",
+        files={
+            "file": ("resume.pdf", b"sample resume", "application/pdf")
+        },
+        data={
+            "job_description": "A" * (MAX_JOB_DESCRIPTION_LENGTH + 1),
+            "consent": "true"
+        }
+    )
+
+    assert response.status_code == 400
+    assert "must not exceed" in response.json()["detail"]
+
+@pytest.mark.parametrize(
+    "endpoint",
+    ["/review/resume", "/review/job-match"]
+)
+def test_excessive_resume_text(monkeypatch, endpoint):
+    """Reject oversized extracted resume text in both endpoints."""
+
+    monkeypatch.setattr(
+        api,
+        "extract_resume_text",
+        lambda file: "A" * (MAX_RESUME_TEXT_LENGTH + 1)
+    )
+
+    def unexpected_ai_call(*args, **kwargs):
+        raise AssertionError("AI should not be called.")
+
+    monkeypatch.setattr(api, "generate_ai_review", unexpected_ai_call)
+
+    response = client.post(
+        endpoint,
+        files={
+            "file": ("resume.pdf", b"sample resume", "application/pdf")
+        },
+        data={
+            "job_description": "Seeking a Python developer.",
+            "consent": "true"
+        }
+    )
+
+    assert response.status_code == 400
+    assert "must not exceed" in response.json()["detail"]

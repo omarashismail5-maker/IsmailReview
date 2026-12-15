@@ -20,6 +20,13 @@ from resume_parser import extract_resume_text
 from fastapi.responses import Response
 from pdf_exporter import generate_review_pdf
 
+from security import (
+    validate_text,
+    MAX_DRAFT_LENGTH,
+    MAX_JOB_DESCRIPTION_LENGTH,
+    MAX_RESUME_TEXT_LENGTH
+)
+
 
 # Create our FastAPI application.
 app = FastAPI(title="IsmailReview API")
@@ -56,19 +63,26 @@ class PDFExportRequest(BaseModel):
 @app.post("/review/writing")
 def review_writing(request: WritingReviewRequest):
 
-    # Reject empty writing submissions.
-    if not request.draft.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Please enter a draft."
+    # Validate the writing submission.
+    try:
+        draft = validate_text(
+            request.draft,
+            MAX_DRAFT_LENGTH,
+            "Draft"
         )
 
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
+
     # Identify the writing type.
-    input_type = classify_input(request.draft)
+    input_type = classify_input(draft)
 
     # Generate the appropriate review prompt.
     review_prompt = build_review_prompt(
-        request.draft,
+        draft,
         input_type
     )
 
@@ -118,7 +132,13 @@ async def process_resume_upload(file: UploadFile) -> str:
 
         # Extract resume text, including OCR when necessary.
         try:
-            return extract_resume_text(uploaded_resume)
+            resume_text = extract_resume_text(uploaded_resume)
+
+            return validate_text(
+                resume_text,
+                MAX_RESUME_TEXT_LENGTH,
+                "Resume text"
+            )
 
         except ValueError as error:
             raise HTTPException(
@@ -179,14 +199,19 @@ async def review_job_match(
             detail="You must acknowledge the privacy notice before analysis."
         )
 
-    # Reject empty job descriptions.
-    job_description = job_description.strip()
+    # Validate the job description.
+    try:
+        job_description = validate_text(
+            job_description,
+            MAX_JOB_DESCRIPTION_LENGTH,
+            "job description"
+        )
 
-    if not job_description:
+    except ValueError as error:
         raise HTTPException(
             status_code=400,
-            detail="Please provide a job description."
-        )
+            detail=str(error)
+        ) from error
 
     # Validate the resume and extract its text.
     resume_text = await process_resume_upload(file)
