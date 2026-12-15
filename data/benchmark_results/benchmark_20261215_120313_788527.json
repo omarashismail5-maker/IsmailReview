@@ -1,0 +1,653 @@
+{
+    "metadata": {
+        "model": "gpt-5.6",
+        "start_time": "2026-12-15T11:57:00.580694+00:00",
+        "end_time": "2026-12-15T12:03:13.786768+00:00",
+        "duration_seconds": 373.206074,
+        "repetitions": 3
+    },
+    "summary": {
+        "total_cases": 15,
+        "total_attempts": 45,
+        "successful_attempts": 45,
+        "failed_attempts": 0,
+        "success_rate": 1.0,
+        "score_agreement": 0.9111111111111111,
+        "average_relevance": 0.22711982044978013,
+        "average_numerical_integrity": 1.0,
+        "average_actionability": 0.6896343779677113,
+        "average_normalized_std": 0.016269956624755326
+    },
+    "case_results": [
+        {
+            "case_id": "RB001",
+            "category": "Resume bullet",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "RB001",
+                    "category": "Resume bullet",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.1433004382924251,
+                    "numerical_integrity": null,
+                    "actionability": 0.6
+                },
+                {
+                    "case_id": "RB001",
+                    "category": "Resume bullet",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.16422098948698743,
+                    "numerical_integrity": null,
+                    "actionability": 0.6666666666666666
+                },
+                {
+                    "case_id": "RB001",
+                    "category": "Resume bullet",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.17027025085579633,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 3,
+                "variance": 0,
+                "standard_deviation": 0.0
+            }
+        },
+        {
+            "case_id": "RB002",
+            "category": "Resume bullet",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "RB002",
+                    "category": "Resume bullet",
+                    "score": 5,
+                    "score_agreement": 1,
+                    "relevance": 0.24332083457439524,
+                    "numerical_integrity": null,
+                    "actionability": 0.6
+                },
+                {
+                    "case_id": "RB002",
+                    "category": "Resume bullet",
+                    "score": 5,
+                    "score_agreement": 1,
+                    "relevance": 0.25268749722438205,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                },
+                {
+                    "case_id": "RB002",
+                    "category": "Resume bullet",
+                    "score": 6,
+                    "score_agreement": 1,
+                    "relevance": 0.24279081654758092,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 5.333333333333333,
+                "variance": 0.3333333333333333,
+                "standard_deviation": 0.5773502691896257
+            }
+        },
+        {
+            "case_id": "RB003",
+            "category": "Resume bullet",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "RB003",
+                    "category": "Resume bullet",
+                    "score": 9,
+                    "score_agreement": 1,
+                    "relevance": 0.16798113325157182,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.75
+                },
+                {
+                    "case_id": "RB003",
+                    "category": "Resume bullet",
+                    "score": 9,
+                    "score_agreement": 1,
+                    "relevance": 0.10734722699248858,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.75
+                },
+                {
+                    "case_id": "RB003",
+                    "category": "Resume bullet",
+                    "score": 9,
+                    "score_agreement": 1,
+                    "relevance": 0.08183170883849715,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.75
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 9,
+                "variance": 0,
+                "standard_deviation": 0.0
+            }
+        },
+        {
+            "case_id": "AD001",
+            "category": "Activity description",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "AD001",
+                    "category": "Activity description",
+                    "score": 2,
+                    "score_agreement": 1,
+                    "relevance": 0.1473358744369174,
+                    "numerical_integrity": null,
+                    "actionability": 0.6666666666666666
+                },
+                {
+                    "case_id": "AD001",
+                    "category": "Activity description",
+                    "score": 2,
+                    "score_agreement": 1,
+                    "relevance": 0.15228000571438047,
+                    "numerical_integrity": null,
+                    "actionability": 0.5
+                },
+                {
+                    "case_id": "AD001",
+                    "category": "Activity description",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.18885561606618595,
+                    "numerical_integrity": null,
+                    "actionability": 0.4
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 2.3333333333333335,
+                "variance": 0.3333333333333333,
+                "standard_deviation": 0.5773502691896257
+            }
+        },
+        {
+            "case_id": "AD002",
+            "category": "Activity description",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "AD002",
+                    "category": "Activity description",
+                    "score": 9,
+                    "score_agreement": 1,
+                    "relevance": 0.18586311257484006,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.5
+                },
+                {
+                    "case_id": "AD002",
+                    "category": "Activity description",
+                    "score": 9,
+                    "score_agreement": 1,
+                    "relevance": 0.12473748260943213,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.5
+                },
+                {
+                    "case_id": "AD002",
+                    "category": "Activity description",
+                    "score": 9,
+                    "score_agreement": 1,
+                    "relevance": 0.19564798825081642,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.25
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 9,
+                "variance": 0,
+                "standard_deviation": 0.0
+            }
+        },
+        {
+            "case_id": "SA001",
+            "category": "Short answer",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "SA001",
+                    "category": "Short answer",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.2369259104874227,
+                    "numerical_integrity": null,
+                    "actionability": 0.6
+                },
+                {
+                    "case_id": "SA001",
+                    "category": "Short answer",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.2541778137672309,
+                    "numerical_integrity": null,
+                    "actionability": 0.6
+                },
+                {
+                    "case_id": "SA001",
+                    "category": "Short answer",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.3544700404453874,
+                    "numerical_integrity": null,
+                    "actionability": 0.6
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 3,
+                "variance": 0,
+                "standard_deviation": 0.0
+            }
+        },
+        {
+            "case_id": "SA002",
+            "category": "Short answer",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "SA002",
+                    "category": "Short answer",
+                    "score": 7,
+                    "score_agreement": 0,
+                    "relevance": 0.35211793664934504,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                },
+                {
+                    "case_id": "SA002",
+                    "category": "Short answer",
+                    "score": 7,
+                    "score_agreement": 0,
+                    "relevance": 0.31107927397850876,
+                    "numerical_integrity": null,
+                    "actionability": 0.75
+                },
+                {
+                    "case_id": "SA002",
+                    "category": "Short answer",
+                    "score": 7,
+                    "score_agreement": 0,
+                    "relevance": 0.3856734187070757,
+                    "numerical_integrity": null,
+                    "actionability": 0.4
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 7,
+                "variance": 0,
+                "standard_deviation": 0.0
+            }
+        },
+        {
+            "case_id": "EP001",
+            "category": "Essay paragraph",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "EP001",
+                    "category": "Essay paragraph",
+                    "score": 4,
+                    "score_agreement": 1,
+                    "relevance": 0.14615150116769987,
+                    "numerical_integrity": null,
+                    "actionability": 0.5
+                },
+                {
+                    "case_id": "EP001",
+                    "category": "Essay paragraph",
+                    "score": 4,
+                    "score_agreement": 1,
+                    "relevance": 0.10768713313205354,
+                    "numerical_integrity": null,
+                    "actionability": 0.8333333333333334
+                },
+                {
+                    "case_id": "EP001",
+                    "category": "Essay paragraph",
+                    "score": 4,
+                    "score_agreement": 1,
+                    "relevance": 0.20624193387474987,
+                    "numerical_integrity": null,
+                    "actionability": 0.23076923076923078
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 4,
+                "variance": 0,
+                "standard_deviation": 0.0
+            }
+        },
+        {
+            "case_id": "EP002",
+            "category": "Essay paragraph",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "EP002",
+                    "category": "Essay paragraph",
+                    "score": 8,
+                    "score_agreement": 1,
+                    "relevance": 0.18697972540026878,
+                    "numerical_integrity": null,
+                    "actionability": 0.6
+                },
+                {
+                    "case_id": "EP002",
+                    "category": "Essay paragraph",
+                    "score": 8,
+                    "score_agreement": 1,
+                    "relevance": 0.2501385212702325,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                },
+                {
+                    "case_id": "EP002",
+                    "category": "Essay paragraph",
+                    "score": 8,
+                    "score_agreement": 1,
+                    "relevance": 0.23849804951969172,
+                    "numerical_integrity": null,
+                    "actionability": 1.0
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 8,
+                "variance": 0,
+                "standard_deviation": 0.0
+            }
+        },
+        {
+            "case_id": "FR001",
+            "category": "Full resume",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "FR001",
+                    "category": "Full resume",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.19635662012172198,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                },
+                {
+                    "case_id": "FR001",
+                    "category": "Full resume",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.27255092978883794,
+                    "numerical_integrity": null,
+                    "actionability": 0.8888888888888888
+                },
+                {
+                    "case_id": "FR001",
+                    "category": "Full resume",
+                    "score": 3,
+                    "score_agreement": 1,
+                    "relevance": 0.25188426790232,
+                    "numerical_integrity": null,
+                    "actionability": 0.5
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 3,
+                "variance": 0,
+                "standard_deviation": 0.0
+            }
+        },
+        {
+            "case_id": "FR002",
+            "category": "Full resume",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "FR002",
+                    "category": "Full resume",
+                    "score": 6,
+                    "score_agreement": 1,
+                    "relevance": 0.21005231948536254,
+                    "numerical_integrity": null,
+                    "actionability": 0.875
+                },
+                {
+                    "case_id": "FR002",
+                    "category": "Full resume",
+                    "score": 6,
+                    "score_agreement": 1,
+                    "relevance": 0.15489936449830882,
+                    "numerical_integrity": null,
+                    "actionability": 1.0
+                },
+                {
+                    "case_id": "FR002",
+                    "category": "Full resume",
+                    "score": 6,
+                    "score_agreement": 1,
+                    "relevance": 0.14451151548531482,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 6,
+                "variance": 0,
+                "standard_deviation": 0.0
+            }
+        },
+        {
+            "case_id": "FR003",
+            "category": "Full resume",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "FR003",
+                    "category": "Full resume",
+                    "score": 8,
+                    "score_agreement": 1,
+                    "relevance": 0.19489055401697114,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.5555555555555556
+                },
+                {
+                    "case_id": "FR003",
+                    "category": "Full resume",
+                    "score": 7,
+                    "score_agreement": 0,
+                    "relevance": 0.22431369308772237,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.7
+                },
+                {
+                    "case_id": "FR003",
+                    "category": "Full resume",
+                    "score": 8,
+                    "score_agreement": 1,
+                    "relevance": 0.2055630321833753,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.6666666666666666
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 7.666666666666667,
+                "variance": 0.3333333333333333,
+                "standard_deviation": 0.5773502691896257
+            }
+        },
+        {
+            "case_id": "JM001",
+            "category": "Job matching",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "JM001",
+                    "category": "Job matching",
+                    "score": 10,
+                    "score_agreement": 1,
+                    "relevance": 0.40875294630383907,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                },
+                {
+                    "case_id": "JM001",
+                    "category": "Job matching",
+                    "score": 16,
+                    "score_agreement": 1,
+                    "relevance": 0.38667368033125066,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                },
+                {
+                    "case_id": "JM001",
+                    "category": "Job matching",
+                    "score": 14,
+                    "score_agreement": 1,
+                    "relevance": 0.4026893094884556,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 13.333333333333334,
+                "variance": 9.333333333333334,
+                "standard_deviation": 3.0550504633038935
+            }
+        },
+        {
+            "case_id": "JM002",
+            "category": "Job matching",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "JM002",
+                    "category": "Job matching",
+                    "score": 46,
+                    "score_agreement": 1,
+                    "relevance": 0.3586695374136556,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                },
+                {
+                    "case_id": "JM002",
+                    "category": "Job matching",
+                    "score": 44,
+                    "score_agreement": 1,
+                    "relevance": 0.327065656280869,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                },
+                {
+                    "case_id": "JM002",
+                    "category": "Job matching",
+                    "score": 43,
+                    "score_agreement": 1,
+                    "relevance": 0.3646623961378388,
+                    "numerical_integrity": null,
+                    "actionability": 0.8
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 44.333333333333336,
+                "variance": 2.3333333333333335,
+                "standard_deviation": 1.5275252316519468
+            }
+        },
+        {
+            "case_id": "JM003",
+            "category": "Job matching",
+            "attempts": 3,
+            "successful_attempts": 3,
+            "failed_attempts": 0,
+            "results": [
+                {
+                    "case_id": "JM003",
+                    "category": "Job matching",
+                    "score": 95,
+                    "score_agreement": 1,
+                    "relevance": 0.18760568688431412,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.8
+                },
+                {
+                    "case_id": "JM003",
+                    "category": "Job matching",
+                    "score": 96,
+                    "score_agreement": 1,
+                    "relevance": 0.16557670655843598,
+                    "numerical_integrity": 1.0,
+                    "actionability": 1.0
+                },
+                {
+                    "case_id": "JM003",
+                    "category": "Job matching",
+                    "score": 96,
+                    "score_agreement": 1,
+                    "relevance": 0.16506147015514888,
+                    "numerical_integrity": 1.0,
+                    "actionability": 0.6
+                }
+            ],
+            "errors": [],
+            "consistency": {
+                "mean": 95.66666666666667,
+                "variance": 0.3333333333333333,
+                "standard_deviation": 0.5773502691896257
+            }
+        }
+    ]
+}
