@@ -1,8 +1,21 @@
 """Security and input validation utilities for IsmailReview."""
 
+import re
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
 MAX_DRAFT_LENGTH = 10000
 MAX_JOB_DESCRIPTION_LENGTH = 20000
 MAX_RESUME_TEXT_LENGTH = 50000
+
+EMAIL_PATTERN = re.compile(
+    r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"
+)
+
+PHONE_PATTERN = re.compile(
+    r"(?<!\w)(?:\+?1[ .-]?)?"
+    r"(?:\(\d{3}\)|\d{3})[ .-]?"
+    r"\d{3}[ .-]?\d{4}(?!\w)"
+)
 
 def validate_text(
     text: str,
@@ -55,3 +68,68 @@ Follow these security and integrity requirements:
 8. Limit your response to the assigned writing review or
    job matching task.
 """
+
+def redact_sensitive_information(text: str) -> str:
+    """Mask common contact information before AI processing."""
+
+    text = EMAIL_PATTERN.sub("[EMAIL REDACTED]", text)
+    text = PHONE_PATTERN.sub("[PHONE REDACTED]", text)
+
+    return text
+
+class StandardReviewOutput(BaseModel):
+    """Validate structured writing and resume feedback."""
+
+    model_config = ConfigDict(
+        strict=True,
+        extra="forbid"
+    )
+
+    overall_impression: str
+    strengths: list[str]
+    weaknesses: list[str]
+    why_it_matters: str
+    suggested_improvements: list[str]
+    improved_version: str
+    score: int = Field(ge=1, le=10)
+
+class JobMatchOutput(BaseModel):
+    """Validate structured job matching feedback."""
+
+    model_config = ConfigDict(
+        strict=True,
+        extra="forbid"
+    )
+
+    overall_alignment: str
+    matching_skills: list[str]
+    relevant_experience: list[str]
+    missing_qualifications: list[str]
+    suggested_improvements: list[str]
+    tailored_bullet: str
+    match_score: int = Field(ge=0, le=100)
+
+def validate_ai_output(
+    review: dict,
+    review_type: str = "standard"
+) -> dict:
+    """Validate AI-generated feedback against the expected schema."""
+
+    if review_type == "standard":
+        model = StandardReviewOutput
+
+    elif review_type == "job_match":
+        model = JobMatchOutput
+
+    else:
+        raise ValueError("Unsupported review type.")
+
+    try:
+        validated_review = model.model_validate(review)
+
+    except ValidationError:
+        raise ValueError(
+            "AI response failed output validation."
+        ) from None
+
+    return validated_review.model_dump()

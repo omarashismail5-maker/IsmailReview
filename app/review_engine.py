@@ -1,6 +1,7 @@
 """Functions for constructing IsmailReview feedback requests."""
 
 import json
+from security import redact_sensitive_information
 
 REVIEW_SECTIONS = [
     "Overall Impression",
@@ -13,10 +14,12 @@ REVIEW_SECTIONS = [
 ]
 
 def build_review_input(**fields: str) -> str:
-    """Serialize user-submitted content into structured JSON."""
+    """Validate, redact, and serialize user-submitted content."""
 
     if not fields:
         raise ValueError("Review input cannot be empty.")
+
+    sanitized_fields = {}
 
     for field_name, content in fields.items():
 
@@ -26,7 +29,12 @@ def build_review_input(**fields: str) -> str:
         if not content.strip():
             raise ValueError(f"{field_name} cannot be empty.")
 
-    return json.dumps(fields, ensure_ascii=False)
+        # Mask common contact information before AI processing.
+        sanitized_fields[field_name] = redact_sensitive_information(
+            content
+        )
+
+    return json.dumps(sanitized_fields, ensure_ascii=False)
 
 def build_writing_instructions(input_type: str) -> str:
     """Construct trusted instructions for writing evaluations."""
@@ -72,7 +80,7 @@ Focus on identifying what context or information is missing before making major 
 """
     }
 
-        # Restrict input types to recognized categories.
+    # Restrict input types to recognized categories.
     if input_type not in type_guidance:
         input_type = "Unknown"
 

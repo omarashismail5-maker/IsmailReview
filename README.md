@@ -146,6 +146,44 @@ npm run build
 - API keys should never be committed to version control.
 - Job matching requires explicit consent before sending resume text and job descriptions to OpenAI.
 
+## AI Security and Privacy
+
+IsmailReview implements multiple safeguards to improve
+the security and reliability of AI-generated feedback.
+
+### Input Validation
+
+- Maximum writing submission length of 10,000 characters.
+- Maximum job description length of 20,000 characters.
+- Maximum extracted resume length of 50,000 characters.
+- PDF and DOCX file restrictions with a 5 MB upload limit.
+
+### Prompt Injection Protection
+
+- Separation of trusted application instructions and user content.
+- Structured JSON serialization of submitted documents.
+- Allowlisted writing categories and review tasks.
+- Application-level AI security instructions.
+
+### Sensitive Information Protection
+
+- Automatic masking of common email addresses.
+- Automatic masking of common US phone number formats.
+- Environment-based API credential management.
+- Explicit consent before resume analysis.
+
+### AI Output Validation
+
+- Strict Pydantic response validation.
+- Required field and data type enforcement.
+- Numerical scoring constraints.
+- Rejection of unexpected response fields.
+- Generic error responses to limit internal information exposure.
+
+These safeguards reduce security risks but cannot guarantee
+complete protection against prompt injection or disclosure
+of all personal information.
+
 ## AI Performance Benchmarking
 
 IsmailReview includes an automated AI evaluation framework
@@ -179,7 +217,7 @@ The evaluation framework includes 92 automated tests.
 - [x] Scanned resume OCR support
 - [X] Resume-to-job description matching
 - [X] AI feedback evaluation and benchmarking
-- [ ] LLM security and prompt injection protection
+- [X] LLM security and prompt injection protection
 - [ ] Custom LLM backend integration
 - [ ] Custom writing review LLM development and evaluation
 

@@ -184,3 +184,31 @@ def test_blank_structured_input():
 
     with pytest.raises(ValueError, match="cannot be empty"):
         build_review_input(draft="   ")
+
+def test_review_input_redaction():
+    """Verify contact information is masked before serialization."""
+
+    result = build_review_input(
+        resume="John Smith, john@example.com, 919-555-0123"
+    )
+
+    data = json.loads(result)
+
+    assert "john@example.com" not in data["resume"]
+    assert "919-555-0123" not in data["resume"]
+    assert "[EMAIL REDACTED]" in data["resume"]
+    assert "[PHONE REDACTED]" in data["resume"]
+
+def test_multiple_input_redaction():
+    """Verify redaction across multiple submitted documents."""
+
+    result = build_review_input(
+        resume="Contact john@example.com. Reduced costs by 28%.",
+        job_description="Contact HR at 919-555-0123."
+    )
+
+    data = json.loads(result)
+
+    assert "[EMAIL REDACTED]" in data["resume"]
+    assert "[PHONE REDACTED]" in data["job_description"]
+    assert "28%" in data["resume"]

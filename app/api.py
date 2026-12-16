@@ -20,7 +20,8 @@ from security import (
     validate_text,
     MAX_DRAFT_LENGTH,
     MAX_JOB_DESCRIPTION_LENGTH,
-    MAX_RESUME_TEXT_LENGTH
+    MAX_RESUME_TEXT_LENGTH,
+    validate_ai_output
 )
 
 
@@ -59,19 +60,10 @@ class PDFExportRequest(BaseModel):
 @app.post("/review/writing")
 def review_writing(request: WritingReviewRequest):
 
-    # Validate the writing submission.
     try:
-        draft = validate_text(
-            request.draft,
-            MAX_DRAFT_LENGTH,
-            "Draft"
-        )
-
+        draft = validate_text(request.draft, MAX_DRAFT_LENGTH, "Draft")
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error)
-        ) from error
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
     # Identify the writing type.
     input_type = classify_input(draft)
@@ -87,14 +79,14 @@ def review_writing(request: WritingReviewRequest):
     )
 
     try:
-        # Convert the LLM response into JSON.
-        review = json.loads(ai_review)
+        # Parse and validate AI-generated feedback.
+        review = validate_ai_output(json.loads(ai_review))
 
-    except (json.JSONDecodeError, TypeError) as error:
+    except (ValueError, TypeError):
         raise HTTPException(
             status_code=502,
-            detail="AI review failed. Please check the API configuration."
-        ) from error
+            detail="AI review failed. Please try again."
+        ) from None
 
     return {
         "input_type": input_type,
@@ -173,13 +165,14 @@ async def review_resume(
     )
 
     try:
-        review = json.loads(ai_review)
+        # Parse and validate resume feedback.
+        review = validate_ai_output(json.loads(ai_review))
 
-    except (json.JSONDecodeError, TypeError) as error:
+    except (ValueError, TypeError):
         raise HTTPException(
             status_code=502,
-            detail="AI resume analysis failed. Please check the API configuration."
-        ) from error
+            detail="AI resume analysis failed. Please try again."
+        ) from None
 
     return {
         "filename": file.filename,
@@ -201,19 +194,12 @@ async def review_job_match(
             detail="You must acknowledge the privacy notice before analysis."
         )
 
-    # Validate the job description.
     try:
         job_description = validate_text(
-            job_description,
-            MAX_JOB_DESCRIPTION_LENGTH,
-            "job description"
+            job_description, MAX_JOB_DESCRIPTION_LENGTH, "job description"
         )
-
     except ValueError as error:
-        raise HTTPException(
-            status_code=400,
-            detail=str(error)
-        ) from error
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
     # Validate the resume and extract its text.
     resume_text = await process_resume_upload(file)
@@ -232,13 +218,17 @@ async def review_job_match(
     )
 
     try:
-        review = json.loads(ai_review)
+        # Parse and validate job matching feedback.
+        review = validate_ai_output(
+            json.loads(ai_review),
+            review_type="job_match"
+        )
 
-    except (json.JSONDecodeError, TypeError) as error:
+    except (ValueError, TypeError):
         raise HTTPException(
             status_code=502,
             detail="AI job matching analysis failed. Please try again."
-        ) from error
+        ) from None
 
     return {
         "filename": file.filename,
