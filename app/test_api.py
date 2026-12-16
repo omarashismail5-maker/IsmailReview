@@ -4,6 +4,13 @@ from fastapi.testclient import TestClient
 
 import api
 import json
+import pytest
+
+from security import (
+    MAX_DRAFT_LENGTH,
+    MAX_JOB_DESCRIPTION_LENGTH,
+    MAX_RESUME_TEXT_LENGTH
+)
 
 client = TestClient(api.app)
 
@@ -79,7 +86,8 @@ def test_job_match_success(monkeypatch):
     )
 
     # Simulate AI feedback.
-    def fake_ai_review(prompt, review_type):
+    def fake_ai_review(prompt, review_type, *, task):
+        assert task == "job_match"
         assert review_type == "job_match"
         assert "Experienced Python and SQL developer." in prompt
         assert "Seeking a Python developer." in prompt
@@ -114,7 +122,7 @@ def test_job_match_ai_failure(monkeypatch):
     monkeypatch.setattr(
         api,
         "generate_ai_review",
-        lambda prompt, review_type: "Invalid AI response"
+                lambda prompt, review_type, *, task: "Invalid AI response"
     )
 
     response = client.post(
@@ -130,3 +138,143 @@ def test_job_match_ai_failure(monkeypatch):
 
     assert response.status_code == 502
     assert "AI job matching analysis failed" in response.json()["detail"]
+
+def test_excessive_draft_length(monkeypatch):
+    """Reject oversized writing submissions before AI processing."""
+
+    def unexpected_ai_call(*args, **kwargs):
+        raise AssertionError("AI should not be called.")
+
+    monkeypatch.setattr(api, "generate_ai_review", unexpected_ai_call)
+
+    response = client.post(
+        "/review/writing",
+        json={"draft": "A" * (MAX_DRAFT_LENGTH + 1)}
+    )
+
+    assert response.status_code == 400
+    assert "must not exceed" in response.json()["detail"]
+
+def test_excessive_job_description(monkeypatch):
+    """Reject oversized job descriptions before AI processing."""
+
+    def unexpected_ai_call(*args, **kwargs):
+        raise AssertionError("AI should not be called.")
+
+    monkeypatch.setattr(api, "generate_ai_review", unexpected_ai_call)
+
+    response = client.post(
+        "/review/job-match",
+        files={
+            "file": ("resume.pdf", b"sample resume", "application/pdf")
+        },
+        data={
+            "job_description": "A" * (MAX_JOB_DESCRIPTION_LENGTH + 1),
+            "consent": "true"
+        }
+    )
+
+    assert response.status_code == 400
+    assert "must not exceed" in response.json()["detail"]
+
+@pytest.mark.parametrize(
+    "endpoint",
+    ["/review/resume", "/review/job-match"]
+)
+def test_excessive_resume_text(monkeypatch, endpoint):
+    """Reject oversized extracted resume text in both endpoints."""
+
+    monkeypatch.setattr(
+        api,
+        "extract_resume_text",
+        lambda file: "A" * (MAX_RESUME_TEXT_LENGTH + 1)
+    )
+
+    def unexpected_ai_call(*args, **kwargs):
+        raise AssertionError("AI should not be called.")
+
+    monkeypatch.setattr(api, "generate_ai_review", unexpected_ai_call)
+
+    response = client.post(
+        endpoint,
+        files={
+            "file": ("resume.pdf", b"sample resume", "application/pdf")
+        },
+        data={
+            "job_description": "Seeking a Python developer.",
+            "consent": "true"
+        }
+    )
+
+    assert response.status_code == 400
+    assert "must not exceed" in response.json()["detail"]
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "/review/writing",
+        "/review/resume",
+        "/review/job-match"
+    ]
+)
+def test_invalid_ai_output(monkeypatch, endpoint):
+    """Reject valid JSON containing invalid feedback fields."""
+
+    monkeypatch.setattr(
+        api,
+        "extract_resume_text",
+        lambda file: "Sample resume experience."
+    )
+
+    # Simulate incorrectly structured AI feedback.
+    monkeypatch.setattr(
+        api,
+        "generate_ai_review",
+        lambda *args, **kwargs: json.dumps({
+            "score": 999,
+            "unexpected_field": "SENSITIVE_TEST_CONTENT"
+        })
+    )
+
+    if endpoint == "/review/writing":
+        response = client.post(
+            endpoint,
+            json={"draft": "Developed Python applications."}
+        )
+
+    else:
+        response = client.post(
+            endpoint,
+            files={
+                "file": ("resume.pdf", b"sample resume",
+                         "application/pdf")
+            },
+            data={
+                "consent": "true",
+                "job_description": "Seeking a Python developer."
+            }
+        )
+
+    assert response.status_code == 502
+    assert "SENSITIVE_TEST_CONTENT" not in response.text
+    assert "unexpected_field" not in response.text
+
+def test_ai_error_information_protection(monkeypatch):
+    """Prevent internal AI error details from reaching users."""
+
+    monkeypatch.setattr(
+        api,
+        "generate_ai_review",
+        lambda *args, **kwargs: "INTERNAL_TEST_ERROR_DETAILS"
+    )
+
+    response = client.post(
+        "/review/writing",
+        json={"draft": "Developed Python applications."}
+    )
+
+    assert response.status_code == 502
+    assert "INTERNAL_TEST_ERROR_DETAILS" not in response.text
+    assert response.json()["detail"] == (
+        "AI review failed. Please try again."
+    )
