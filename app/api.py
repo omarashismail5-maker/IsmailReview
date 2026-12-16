@@ -6,11 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 from main import classify_input
-from review_engine import (
-    build_review_prompt,
-    build_full_resume_prompt,
-    build_job_matching_prompt
-)
+from review_engine import build_review_input
 from llm_client import generate_ai_review
 
 from io import BytesIO
@@ -19,6 +15,14 @@ from resume_parser import extract_resume_text
 
 from fastapi.responses import Response
 from pdf_exporter import generate_review_pdf
+
+from security import (
+    validate_text,
+    MAX_DRAFT_LENGTH,
+    MAX_JOB_DESCRIPTION_LENGTH,
+    MAX_RESUME_TEXT_LENGTH,
+    validate_ai_output
+)
 
 
 # Create our FastAPI application.
@@ -56,34 +60,33 @@ class PDFExportRequest(BaseModel):
 @app.post("/review/writing")
 def review_writing(request: WritingReviewRequest):
 
-    # Reject empty writing submissions.
-    if not request.draft.strip():
-        raise HTTPException(
-            status_code=400,
-            detail="Please enter a draft."
-        )
+    try:
+        draft = validate_text(request.draft, MAX_DRAFT_LENGTH, "Draft")
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
     # Identify the writing type.
-    input_type = classify_input(request.draft)
+    input_type = classify_input(draft)
 
-    # Generate the appropriate review prompt.
-    review_prompt = build_review_prompt(
-        request.draft,
-        input_type
+    # Serialize the writing submission.
+    review_input = build_review_input(draft=draft)
+
+    # Generate feedback using trusted writing instructions.
+    ai_review = generate_ai_review(
+        review_input,
+        task="writing",
+        input_type=input_type
     )
 
-    # Send the prompt to our LLM.
-    ai_review = generate_ai_review(review_prompt)
-
     try:
-        # Convert the LLM response into JSON.
-        review = json.loads(ai_review)
+        # Parse and validate AI-generated feedback.
+        review = validate_ai_output(json.loads(ai_review))
 
-    except (json.JSONDecodeError, TypeError) as error:
+    except (ValueError, TypeError):
         raise HTTPException(
             status_code=502,
-            detail="AI review failed. Please check the API configuration."
-        ) from error
+            detail="AI review failed. Please try again."
+        ) from None
 
     return {
         "input_type": input_type,
@@ -118,7 +121,13 @@ async def process_resume_upload(file: UploadFile) -> str:
 
         # Extract resume text, including OCR when necessary.
         try:
-            return extract_resume_text(uploaded_resume)
+            resume_text = extract_resume_text(uploaded_resume)
+
+            return validate_text(
+                resume_text,
+                MAX_RESUME_TEXT_LENGTH,
+                "Resume text"
+            )
 
         except ValueError as error:
             raise HTTPException(
@@ -146,18 +155,24 @@ async def review_resume(
     # Validate the resume and extract its text.
     resume_text = await process_resume_upload(file)
 
-    # Generate the resume review.
-    review_prompt = build_full_resume_prompt(resume_text)
-    ai_review = generate_ai_review(review_prompt)
+    # Serialize the extracted resume.
+    review_input = build_review_input(resume=resume_text)
+
+    # Generate feedback using trusted resume instructions.
+    ai_review = generate_ai_review(
+        review_input,
+        task="resume"
+    )
 
     try:
-        review = json.loads(ai_review)
+        # Parse and validate resume feedback.
+        review = validate_ai_output(json.loads(ai_review))
 
-    except (json.JSONDecodeError, TypeError) as error:
+    except (ValueError, TypeError):
         raise HTTPException(
             status_code=502,
-            detail="AI resume analysis failed. Please check the API configuration."
-        ) from error
+            detail="AI resume analysis failed. Please try again."
+        ) from None
 
     return {
         "filename": file.filename,
@@ -179,38 +194,41 @@ async def review_job_match(
             detail="You must acknowledge the privacy notice before analysis."
         )
 
-    # Reject empty job descriptions.
-    job_description = job_description.strip()
-
-    if not job_description:
-        raise HTTPException(
-            status_code=400,
-            detail="Please provide a job description."
+    try:
+        job_description = validate_text(
+            job_description, MAX_JOB_DESCRIPTION_LENGTH, "job description"
         )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
     # Validate the resume and extract its text.
     resume_text = await process_resume_upload(file)
 
-    # Construct the job matching prompt.
-    review_prompt = build_job_matching_prompt(
-        resume_text,
-        job_description
+    # Serialize both submitted documents.
+    review_input = build_review_input(
+        resume=resume_text,
+        job_description=job_description
     )
 
-    # Generate feedback using the job matching schema.
+    # Generate feedback using trusted job matching instructions.
     ai_review = generate_ai_review(
-        review_prompt,
-        review_type="job_match"
+        review_input,
+        review_type="job_match",
+        task="job_match"
     )
 
     try:
-        review = json.loads(ai_review)
+        # Parse and validate job matching feedback.
+        review = validate_ai_output(
+            json.loads(ai_review),
+            review_type="job_match"
+        )
 
-    except (json.JSONDecodeError, TypeError) as error:
+    except (ValueError, TypeError):
         raise HTTPException(
             status_code=502,
             detail="AI job matching analysis failed. Please try again."
-        ) from error
+        ) from None
 
     return {
         "filename": file.filename,

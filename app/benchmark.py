@@ -14,30 +14,32 @@ from evaluation_engine import (
     evaluate_actionability
 )
 
-from review_engine import (
-    build_review_prompt,
-    build_full_resume_prompt,
-    build_job_matching_prompt
-)
+from review_engine import build_review_input
 
 from llm_client import generate_ai_review
 
-def build_evaluation_prompt(case: dict) -> tuple[str, str]:
-    """Build the appropriate prompt and select the review type."""
+def build_evaluation_prompt(case: dict) -> tuple[str, str, str]:
+    """Prepare structured evaluation input and select its review task."""
 
     category = case["category"]
     user_input = case["input"]
 
     if category == "Full resume":
-        prompt = build_full_resume_prompt(user_input)
-        return prompt, "standard"
+        return (
+            build_review_input(resume=user_input),
+            "standard",
+            "resume"
+        )
 
     if category == "Job matching":
-        prompt = build_job_matching_prompt(
-            user_input,
-            case["job_description"]
+        return (
+            build_review_input(
+                resume=user_input,
+                job_description=case["job_description"]
+            ),
+            "job_match",
+            "job_match"
         )
-        return prompt, "job_match"
 
     if category in {
         "Resume bullet",
@@ -45,19 +47,24 @@ def build_evaluation_prompt(case: dict) -> tuple[str, str]:
         "Short answer",
         "Essay paragraph"
     }:
-        prompt = build_review_prompt(user_input, category)
-        return prompt, "standard"
+        return (
+            build_review_input(draft=user_input),
+            "standard",
+            "writing"
+        )
 
     raise ValueError(f"Unsupported evaluation category: {category}")
 
 def generate_evaluation_response(case: dict) -> dict:
     """Generate and validate AI feedback for an evaluation case."""
 
-    prompt, review_type = build_evaluation_prompt(case)
+    review_input, review_type, task = build_evaluation_prompt(case)
 
     ai_response = generate_ai_review(
-        prompt,
-        review_type=review_type
+        review_input,
+        review_type=review_type,
+        task=task,
+        input_type=case["category"]
     )
 
     try:

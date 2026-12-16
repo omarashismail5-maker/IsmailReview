@@ -8,6 +8,13 @@ from openai import (
     APIStatusError,
 )
 
+from security import SECURITY_INSTRUCTIONS
+from review_engine import (
+    build_writing_instructions,
+    build_resume_instructions,
+    build_job_matching_instructions
+)
+
 # Define the structured output for standard writing and resume reviews.
 REVIEW_SCHEMA = {
     "type": "object",
@@ -81,8 +88,34 @@ JOB_MATCH_SCHEMA = {
     "additionalProperties": False
 }
 
-def generate_ai_review(prompt, review_type="standard"):
+def select_instructions(
+    task: str,
+    input_type: str = "Unknown"
+) -> str:
+    """Select trusted instructions for the requested review task."""
+
+    if task == "writing":
+        instructions = build_writing_instructions(input_type)
+
+    elif task == "resume":
+        instructions = build_resume_instructions()
+
+    elif task == "job_match":
+        instructions = build_job_matching_instructions()
+
+    else:
+        raise ValueError("Unsupported review task.")
+
+    return f"{SECURITY_INSTRUCTIONS}\n\n{instructions}"
+
+def generate_ai_review(prompt, review_type="standard", *, task=None, input_type="Unknown"):
     """Generate structured AI feedback based on the review type."""
+
+    instructions = (
+        select_instructions(task, input_type)
+        if task is not None
+        else SECURITY_INSTRUCTIONS
+    )
 
     # Select the appropriate response schema.
     if review_type == "job_match":
@@ -107,6 +140,7 @@ def generate_ai_review(prompt, review_type="standard"):
 
         response = client.responses.create(
             model="gpt-5.6",
+            instructions=instructions,
             input=prompt,
             text={
                 "format": {

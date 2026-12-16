@@ -37,7 +37,14 @@ def test_build_evaluation_prompt(category, expected_type):
         "job_description": "Seeking a Python developer."
     }
 
-    prompt, review_type = build_evaluation_prompt(case)
+    prompt, review_type, task = build_evaluation_prompt(case)
+
+    expected_task = {
+        "Full resume": "resume",
+        "Job matching": "job_match"
+    }.get(category, "writing")
+
+    assert task == expected_task
 
     assert case["input"] in prompt
     assert review_type == expected_type
@@ -82,7 +89,7 @@ def test_valid_evaluation_response(
     monkeypatch.setattr(
         benchmark,
         "generate_ai_review",
-        lambda prompt, review_type: json.dumps(mock_response)
+        lambda prompt, review_type, **kwargs: json.dumps(mock_response)
     )
 
     result = generate_evaluation_response(case)
@@ -144,7 +151,7 @@ def test_invalid_evaluation_scores(
     monkeypatch.setattr(
         benchmark,
         "generate_ai_review",
-        lambda prompt, review_type: json.dumps(mock_response)
+        lambda prompt, review_type, **kwargs: json.dumps(mock_response)
     )
 
     with pytest.raises(ValueError, match=expected_error):
@@ -174,7 +181,7 @@ def test_invalid_evaluation_response(
     monkeypatch.setattr(
         benchmark,
         "generate_ai_review",
-        lambda prompt, review_type: mock_response
+        lambda prompt, review_type, **kwargs: mock_response
     )
 
     with pytest.raises(ValueError, match=expected_error):
